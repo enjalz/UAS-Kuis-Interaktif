@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:uts_kuis_interaktif/models/user_models.dart'; // Import User model
+import 'package:uts_kuis_interaktif/models/user_models.dart'; // DIPERBAIKI: Tambah import
 
 class QuizResultPage extends StatelessWidget {
   final int score;
   final int totalQuestions;
-  final User user; // UPDATED: Tambahkan properti user
+  final User user;
 
   const QuizResultPage({
     super.key,
     required this.score,
     required this.totalQuestions,
-    required this.user, // UPDATED
+    required this.user,
   });
 
   @override
@@ -20,7 +20,7 @@ class QuizResultPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Hasil Kuis'),
-        automaticallyImplyLeading: false, // Sembunyikan tombol kembali
+        automaticallyImplyLeading: false,
       ),
       body: Center(
         child: Padding(
@@ -38,7 +38,7 @@ class QuizResultPage extends StatelessWidget {
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               Text(
-                '${percentage.toStringAsFixed(0)}',
+                percentage.toStringAsFixed(0), // DIPERBAIKI: Hapus interpolasi
                 style: Theme.of(context)
                     .textTheme
                     .displayLarge
@@ -52,7 +52,6 @@ class QuizResultPage extends StatelessWidget {
               const SizedBox(height: 40),
               ElevatedButton.icon(
                 onPressed: () {
-                  // UPDATED: Kirim data 'user' sebagai argumen saat kembali
                   Navigator.pushNamedAndRemoveUntil(
                     context,
                     '/mahasiswa-dashboard',

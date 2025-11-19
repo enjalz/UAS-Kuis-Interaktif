@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:uts_kuis_interaktif/data/dummy_data.dart';
 import 'package:uts_kuis_interaktif/models/quiz_models.dart';
 import 'package:uts_kuis_interaktif/mahasiswa/quiz_result_page.dart';
 import 'package:uts_kuis_interaktif/models/user_models.dart';
 import 'package:uts_kuis_interaktif/models/quiz_result.dart';
+import 'package:uts_kuis_interaktif/services/database_helper.dart';
 
 class QuizTakingPage extends StatefulWidget {
   final Quiz quiz;
@@ -19,7 +19,6 @@ class _QuizTakingPageState extends State<QuizTakingPage> {
   int _currentQuestionIndex = 0;
   late Timer _timer;
   int _remainingSeconds = 0;
-
   final Map<String, dynamic> _userAnswers = {};
   int? _selectedOptionIndex;
   final _essayController = TextEditingController();
@@ -27,15 +26,13 @@ class _QuizTakingPageState extends State<QuizTakingPage> {
   @override
   void initState() {
     super.initState();
-    // Inisialisasi timer dan sisa waktu HANYA SEKALI di sini
     _remainingSeconds = widget.quiz.durationInMinutes * 60;
     startTimer();
   }
 
   void startTimer() {
-    // Timer ini akan berjalan terus di latar belakang selama halaman ini aktif
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (!mounted) return; // Pemeriksaan keamanan
+      if (!mounted) return;
       setState(() {
         if (_remainingSeconds > 0) {
           _remainingSeconds--;
@@ -73,8 +70,6 @@ class _QuizTakingPageState extends State<QuizTakingPage> {
     _saveCurrentAnswer();
 
     if (_currentQuestionIndex < widget.quiz.questions.length - 1) {
-      // Pindah ke pertanyaan berikutnya HANYA dengan mengubah state
-      // Ini TIDAK akan membuat ulang timer
       setState(() {
         _currentQuestionIndex++;
         _loadNextQuestionState();
@@ -84,7 +79,7 @@ class _QuizTakingPageState extends State<QuizTakingPage> {
     }
   }
 
-  void _submitQuiz() {
+  void _submitQuiz() async {
     _timer.cancel();
     _saveCurrentAnswer();
 
@@ -95,27 +90,27 @@ class _QuizTakingPageState extends State<QuizTakingPage> {
       if (question.type == QuestionType.multipleChoice || question.type == QuestionType.trueFalse) {
         totalObjectiveQuestions++;
         final selectedOptionIdx = _userAnswers[question.id];
-        if (selectedOptionIdx != null && selectedOptionIdx is int && question.options[selectedOptionIdx].isCorrect) {
+        if (selectedOptionIdx != null && selectedOptionIdx is int && selectedOptionIdx < question.options.length && question.options[selectedOptionIdx].isCorrect) {
           score++;
         }
       }
     }
 
     final newResult = QuizResult(
-      quizId: widget.quiz.id,
+      quizSnapshot: widget.quiz,
       userId: widget.user.id,
       score: score,
       totalObjectiveQuestions: totalObjectiveQuestions,
       answers: Map<String, dynamic>.from(_userAnswers),
       completionTime: DateTime.now(),
     );
-    dummyResults.add(newResult);
+    await DatabaseHelper().insertResult(newResult);
 
     if (!mounted) return;
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (context) => QuizResultPage(
+        builder: (context) => QuizResultPage( // Ini sekarang benar memanggil class Widget
           score: score,
           totalQuestions: totalObjectiveQuestions,
           user: widget.user,
@@ -126,7 +121,7 @@ class _QuizTakingPageState extends State<QuizTakingPage> {
 
   @override
   void dispose() {
-    _timer.cancel(); // Pastikan timer berhenti saat halaman ditutup
+    _timer.cancel();
     _essayController.dispose();
     super.dispose();
   }

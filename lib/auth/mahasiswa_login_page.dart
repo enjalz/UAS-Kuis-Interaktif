@@ -12,21 +12,33 @@ class MahasiswaLoginPage extends StatefulWidget {
 class _MahasiswaLoginPageState extends State<MahasiswaLoginPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _authService = AuthService();
 
-  void _login() {
-    // 1. Panggil AuthService untuk mencari user berdasarkan email
-    final user = AuthService().login(_emailController.text.trim());
+  // --- UBAH METHOD INI MENJADI ASYNC ---
+  void _login() async {
+    // 1. Tampilkan loading
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const Center(child: CircularProgressIndicator()),
+    );
 
-    // 2. Periksa apakah user ditemukan DAN perannya adalah mahasiswa
+    // 2. Panggil AuthService dan TUNGGU (await) hasilnya
+    final user = await _authService.login(_emailController.text.trim());
+
+    if (!mounted) return;
+    Navigator.pop(context); // Hilangkan loading
+
+    // 3. Cek apakah user ada (tidak null) DAN perannya adalah Mahasiswa
     if (user != null && user.role == UserRole.mahasiswa) {
-      // 3. Jika berhasil, pindah ke dashboard DENGAN MENGIRIM DATA PENGGUNA
+      // 4. Jika berhasil, kirim data pengguna ke dashboard
       Navigator.pushReplacementNamed(
         context,
         '/mahasiswa-dashboard',
         arguments: user,
       );
     } else {
-      // 4. Jika gagal, tampilkan pesan error
+      // 5. Jika gagal, tampilkan pesan error
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Email tidak ditemukan atau bukan akun Mahasiswa.'),
@@ -46,36 +58,21 @@ class _MahasiswaLoginPageState extends State<MahasiswaLoginPage> {
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'Selamat Datang!',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Gunakan email untar stu.untar.ac.id',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 16, color: Colors.grey),
-            ),
-            const SizedBox(height: 40),
+            Text('Login Mahasiswa', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium),
+            const Text('Gunakan email yang sudah didaftarkan.', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey)),
+            const SizedBox(height: 32),
             TextField(
               controller: _emailController,
-              decoration: const InputDecoration(
-                labelText: 'Email',
-                prefixIcon: Icon(Icons.email),
-              ),
+              decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.email)),
               keyboardType: TextInputType.emailAddress,
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
             TextField(
               controller: _passwordController,
-              decoration: const InputDecoration(
-                labelText: 'Password',
-                prefixIcon: Icon(Icons.lock),
-              ),
+              decoration: const InputDecoration(labelText: 'Password', prefixIcon: Icon(Icons.lock)),
               obscureText: true,
             ),
-            const SizedBox(height: 30),
+            const SizedBox(height: 24),
             ElevatedButton(
               onPressed: _login,
               child: const Text('Masuk'),

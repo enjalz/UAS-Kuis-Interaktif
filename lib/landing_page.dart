@@ -8,9 +8,8 @@ class LandingPage extends StatelessWidget {
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
-          // --- GRADASI WARNA BARU ---
           gradient: LinearGradient(
-            colors: [const Color(0xFFC62828), Colors.red.shade400],
+            colors: [Colors.red[800]!, Colors.red.shade400],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -46,7 +45,7 @@ class LandingPage extends StatelessWidget {
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.white,
-                      foregroundColor: const Color(0xFFC62828), // Merah pekat
+                      foregroundColor: Colors.red[800],
                       padding: const EdgeInsets.symmetric(vertical: 18),
                     ),
                     onPressed: () => Navigator.pushNamed(context, '/dosen-login'),
@@ -55,10 +54,10 @@ class LandingPage extends StatelessWidget {
                   const SizedBox(height: 16),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.transparent, // Transparan
+                      backgroundColor: Colors.transparent,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 18),
-                      side: const BorderSide(color: Colors.white, width: 2), // Dengan outline
+                      side: const BorderSide(color: Colors.white, width: 2),
                     ),
                     onPressed: () => Navigator.pushNamed(context, '/mahasiswa-login'),
                     child: const Text('Masuk sebagai Mahasiswa'),

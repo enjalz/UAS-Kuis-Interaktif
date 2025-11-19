@@ -1,17 +1,19 @@
-import 'package:uts_kuis_interaktif/data/dummy_data.dart';
 import 'package:uts_kuis_interaktif/models/user_models.dart';
+import 'package:uts_kuis_interaktif/services/database_helper.dart';
 
 class AuthService {
-  // Singleton pattern
   static final AuthService _instance = AuthService._internal();
   factory AuthService() => _instance;
   AuthService._internal();
 
   User? currentUser;
+  final dbHelper = DatabaseHelper(); // Tambahkan instance DB Helper
 
-  User? login(String email) {
+  // --- DIPERBAIKI: Ubah menjadi async ---
+  Future<User?> login(String email) async {
     try {
-      currentUser = dummyUsers.firstWhere((user) => user.email == email);
+      // Cari pengguna di database SQLite
+      currentUser = await dbHelper.getUserByEmail(email);
       return currentUser;
     } catch (e) {
       currentUser = null;

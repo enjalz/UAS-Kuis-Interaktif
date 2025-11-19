@@ -1,22 +1,19 @@
-// lib/shared/quiz_detail_page.dart
-
 import 'package:flutter/material.dart';
 import 'package:uts_kuis_interaktif/models/quiz_models.dart';
-import 'package:uts_kuis_interaktif/models/quiz_result.dart';
+import 'package:uts_kuis_interaktif/models/quiz_result.dart'; // Import
 
 class QuizDetailPage extends StatelessWidget {
   const QuizDetailPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // Ambil argumen yang dikirim (berupa Map)
     final arguments = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
-    final Quiz quiz = arguments['quiz'];
     final QuizResult result = arguments['result'];
+    final Quiz quiz = result.quizSnapshot;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Detail Jawaban'),
+        title: Text('Detail: ${quiz.title}'),
       ),
       body: ListView.builder(
         padding: const EdgeInsets.all(16.0),
@@ -50,9 +47,7 @@ class QuizDetailPage extends StatelessWidget {
     );
   }
 
-  // Helper widget untuk menampilkan tipe jawaban yang berbeda
   Widget _buildAnswerSection(BuildContext context, Question question, dynamic userAnswer) {
-    // Jika soal Esai
     if (question.type == QuestionType.essay) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,9 +71,22 @@ class QuizDetailPage extends StatelessWidget {
       );
     }
 
-    // Jika soal Pilihan Ganda atau Benar/Salah
     final correctAnswerIndex = question.options.indexWhere((opt) => opt.isCorrect);
     final userAnswerIndex = userAnswer as int?;
+
+    if (userAnswerIndex == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Jawaban Mahasiswa:', style: TextStyle(fontWeight: FontWeight.bold)),
+          Text('(Tidak dijawab)', style: TextStyle(fontSize: 16, color: Colors.red[800])),
+          const SizedBox(height: 16),
+          const Text('Kunci Jawaban:', style: TextStyle(fontWeight: FontWeight.bold)),
+          Text(question.options[correctAnswerIndex].text, style: TextStyle(fontSize: 16, color: Colors.green[800])),
+        ],
+      );
+    }
+
     final isCorrect = userAnswerIndex == correctAnswerIndex;
 
     return Column(
@@ -87,7 +95,7 @@ class QuizDetailPage extends StatelessWidget {
         const Text('Jawaban Mahasiswa:', style: TextStyle(fontWeight: FontWeight.bold)),
         const SizedBox(height: 4),
         Text(
-          userAnswerIndex != null ? question.options[userAnswerIndex].text : '(Tidak dijawab)',
+          question.options[userAnswerIndex].text,
           style: TextStyle(
             fontSize: 16,
             color: isCorrect ? Colors.green[800] : Colors.red[800],
