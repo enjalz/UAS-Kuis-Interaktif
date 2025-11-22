@@ -83,7 +83,7 @@ class _DosenLoginPageState extends State<DosenLoginPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text('Login Dosen', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium),
-            const Text('Gunakan: novario@untar.ac.id', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey)),
+            const Text('Gunakan: @untar.ac.id', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey)),
             const SizedBox(height: 32),
             TextField(
               controller: _emailController,
